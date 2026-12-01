@@ -1,0 +1,18 @@
+# Fork rule: every commit goes to GitHub straight away (see FORK.md).
+# Pushes the current branch to `origin` (the fork), never to `upstream`.
+
+git_dir=$(git rev-parse --git-dir)
+
+# Don't push half-finished history during a rebase, merge, or cherry-pick.
+for marker in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  [ -e "$git_dir/$marker" ] && exit 0
+done
+
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+
+if git push --quiet -u origin "$branch"; then
+  echo "post-commit: pushed $branch to origin"
+else
+  echo "post-commit: WARNING push of $branch to origin FAILED; the commit is local only. Run: git push -u origin $branch" >&2
+fi
+exit 0
